@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout(title=${order.orderNumber}, active='orders', content=~{::main})}">
+<body>
+<main th:with="o=${order}">
+    <div class="page-head no-print">
+        <div>
+            <a th:href="@{/orders}" class="small text-decoration-none"><i class="bi bi-arrow-left"></i> Orders</a>
+            <h1 th:text="${o.orderNumber}">Order</h1>
+        </div>
+        <div class="d-flex gap-2">
+            <button type="button" class="btn btn-outline-secondary" onclick="window.print()"><i class="bi bi-printer me-1"></i> Print receipt</button>
+            <a th:href="@{/orders/new}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i> New sale</a>
+        </div>
+    </div>
+
+    <div th:if="${param.placed}" class="alert alert-success no-print">
+        <i class="bi bi-check-circle me-2"></i>Order placed. Total <strong th:text="${@fmt.money(o.total)}"></strong>.
+    </div>
+
+    <div class="receipt">
+        <h2 th:text="${shopName}">Shop</h2>
+        <div class="text-center text-muted">Sales receipt</div>
+        <div class="rule"></div>
+        <table>
+            <tr><td>Order</td><td class="text-end" th:text="${o.orderNumber}"></td></tr>
+            <tr><td>Date</td><td class="text-end" th:text="${@fmt.dateTime(o.orderDate)}"></td></tr>
+            <tr><td>Customer</td>
+                <td class="text-end">
+                    <a th:if="${o.customer}" th:href="@{/customers/{id}(id=${o.customer.id})}" th:text="${o.customer.name}"></a>
+                    <span th:unless="${o.customer}">Walk-in</span>
+                </td></tr>
+        </table>
+        <div class="rule"></div>
+        <table>
+            <th:block th:each="l : ${o.lines}">
+                <tr><td colspan="2" th:text="${l.itemDescription}"></td></tr>
+                <tr>
+                    <td class="text-muted ps-2">
+                        <span th:text="|${l.quantity} × ${@fmt.number(l.unitPrice)}|"></span>
+                        <span th:if="${l.discountPercent.signum() > 0}" th:text="|(-${@fmt.number(l.discountPercent)}%)|"></span>
+                    </td>
+                    <td class="text-end" th:text="${@fmt.number(l.lineTotal)}"></td>
+                </tr>
+            </th:block>
+        </table>
+        <div class="rule"></div>
+        <table>
+            <tr><td>Subtotal</td><td class="text-end" th:text="${@fmt.number(o.subtotal)}"></td></tr>
+            <tr><td>Discount</td><td class="text-end" th:text="|-${@fmt.number(o.discountTotal)}|"></td></tr>
+            <tr class="total-line"><td>TOTAL</td><td class="text-end" th:text="${@fmt.money(o.total)}"></td></tr>
+        </table>
+        <div class="rule"></div>
+        <div class="text-center text-muted" th:text="|${o.itemCount} item(s) · Thank you for shopping with us|"></div>
+    </div>
+</main>
+</body>
+</html>

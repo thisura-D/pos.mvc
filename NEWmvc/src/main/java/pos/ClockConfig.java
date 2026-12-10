@@ -1,0 +1,15 @@
+package pos;
+
+import java.time.Clock;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+@Configuration
+public class ClockConfig {
+
+    /** Injected instead of calling now() directly, so tests can fix the time. */
+    @Bean
+    public Clock clock() {
+        return Clock.systemDefaultZone();
+    }
+}

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- Pagination. Expects ${page} (Spring Data Page) and ${q} in the model. -->
+<nav th:fragment="pager(url)" th:if="${page.totalPages > 1}" class="d-flex justify-content-between align-items-center mt-3">
+    <small class="text-muted"
+           th:text="|Showing ${page.number * page.size + 1}–${page.number * page.size + page.numberOfElements} of ${page.totalElements}|"></small>
+    <ul class="pagination pagination-sm mb-0">
+        <li class="page-item" th:classappend="${page.first} ? 'disabled'">
+            <a class="page-link" th:href="@{${url}(page=${page.number - 1}, q=${q})}">Previous</a>
+        </li>
+        <li class="page-item" th:each="i : ${#numbers.sequence(0, page.totalPages - 1)}"
+            th:classappend="${i == page.number} ? 'active'">
+            <a class="page-link" th:href="@{${url}(page=${i}, q=${q})}" th:text="${i + 1}"></a>
+        </li>
+        <li class="page-item" th:classappend="${page.last} ? 'disabled'">
+            <a class="page-link" th:href="@{${url}(page=${page.number + 1}, q=${q})}">Next</a>
+        </li>
+    </ul>
+</nav>
+
+<!-- Search box used at the top of list pages -->
+<form th:fragment="search(url, placeholder)" th:action="@{${url}}" method="get" class="search-box" role="search">
+    <i class="bi bi-search"></i>
+    <input type="search" name="q" class="form-control" th:value="${q}" th:placeholder="${placeholder}"
+           th:attr="aria-label=${placeholder}">
+</form>
+
+<!-- Empty state for tables -->
+<div th:fragment="empty(icon, message)" class="empty-state">
+    <i class="bi" th:classappend="${icon}"></i>
+    <p th:text="${message}"></p>
+</div>
+
+</body>
+</html>

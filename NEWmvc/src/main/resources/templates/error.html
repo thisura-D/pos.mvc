@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Something went wrong</title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/dist/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div class="content mx-auto">
+    <div class="panel"><div class="empty-state">
+        <h1 class="h4">Something went wrong</h1>
+        <p>The request couldn't be completed<span th:if="${status}" th:text="| (error ${status})|"></span>. Nothing was saved.</p>
+        <a th:href="@{/}" class="btn btn-primary">Back to dashboard</a>
+    </div></div>
+</div>
+</body>
+</html>
