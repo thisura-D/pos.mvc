@@ -54,13 +54,14 @@ public class OrderService {
      * either everything is saved or nothing is.
      */
     @Transactional
-    public CustomerOrder placeOrder(Long customerId, List<LineRequest> lines) {
+    public CustomerOrder placeOrder(Long customerId, List<LineRequest> lines, String servedBy) {
         if (lines == null || lines.isEmpty()) {
             throw new BusinessException("Add at least one item to the order.");
         }
 
         CustomerOrder order = new CustomerOrder();
         order.setOrderDate(LocalDateTime.now(clock));
+        order.setServedBy(servedBy);
         if (customerId != null) {
             order.setCustomer(customers.findById(customerId)
                     .orElseThrow(() -> new BusinessException("customerId", "Customer no longer exists.")));

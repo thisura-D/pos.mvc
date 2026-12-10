@@ -77,7 +77,7 @@
                 <table class="table" th:unless="${s.lowStock.isEmpty()}">
                     <thead><tr><th>Item</th><th class="text-end">On hand</th><th class="text-end">Reorder at</th></tr></thead>
                     <tbody>
-                    <tr th:each="i : ${s.lowStock}" th:data-href="@{/items/{id}/edit(id=${i.id})}">
+                    <tr th:each="i : ${s.lowStock}" th:data-href="${#authorization.expression('hasRole(''MANAGER'')')} ? @{/items/{id}/edit(id=${i.id})} : null">
                         <td><div th:text="${i.description}"></div><div class="code" th:text="${i.code}"></div></td>
                         <td class="text-end"><span class="badge badge-low" th:text="${i.qtyOnHand}"></span></td>
                         <td class="text-end text-muted" th:text="${i.reorderLevel}"></td>

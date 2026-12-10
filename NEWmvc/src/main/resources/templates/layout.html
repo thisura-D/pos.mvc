@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org" th:fragment="layout(title, active, content)">
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" th:fragment="layout(title, active, content)">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -25,8 +25,21 @@
             <a th:href="@{/orders}" th:classappend="${active == 'orders'} ? 'active'"><i class="bi bi-receipt"></i> Orders</a>
             <a th:href="@{/customers}" th:classappend="${active == 'customers'} ? 'active'"><i class="bi bi-people"></i> Customers</a>
             <a th:href="@{/items}" th:classappend="${active == 'items'} ? 'active'"><i class="bi bi-box-seam"></i> Items</a>
+            <a sec:authorize="hasRole('MANAGER')" th:href="@{/users}" th:classappend="${active == 'users'} ? 'active'"><i class="bi bi-person-gear"></i> Users</a>
         </nav>
-        <div class="sidebar-foot" th:text="${@fmt.today()}">Today</div>
+        <div class="sidebar-foot">
+            <div class="sidebar-user" sec:authorize="isAuthenticated()">
+                <span class="avatar"><i class="bi bi-person"></i></span>
+                <div class="flex-grow-1 min-w-0">
+                    <div class="name text-truncate" th:text="${#authentication.principal.fullName}">User</div>
+                    <div class="role" th:text="${#authentication.principal.roleLabel}">Role</div>
+                </div>
+                <form th:action="@{/logout}" method="post">
+                    <button type="submit" class="btn btn-link p-0 sidebar-logout" title="Sign out" aria-label="Sign out"><i class="bi bi-box-arrow-right"></i></button>
+                </form>
+            </div>
+            <div class="mt-3" th:text="${@fmt.today()}">Today</div>
+        </div>
     </aside>
 
     <div class="main">

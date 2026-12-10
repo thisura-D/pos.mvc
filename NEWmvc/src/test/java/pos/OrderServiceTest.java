@@ -33,26 +33,27 @@ class OrderServiceTest {
     void placesOrderWithCorrectTotalsAndTakesStockOut() {
         CustomerOrder order = orders.placeOrder(1L, List.of(
                 new LineRequest(1L, 2, new BigDecimal("10")),
-                new LineRequest(4L, 3, BigDecimal.ZERO)));
+                new LineRequest(4L, 3, BigDecimal.ZERO)), "cashier");
 
         assertThat(order.getSubtotal()).isEqualByComparingTo("5830.00");
         assertThat(order.getDiscountTotal()).isEqualByComparingTo("490.00");
         assertThat(order.getTotal()).isEqualByComparingTo("5340.00");
         assertThat(order.getLines()).hasSize(2);
+        assertThat(order.getServedBy()).isEqualTo("cashier");
         assertThat(items.findById(1L).orElseThrow().getQtyOnHand()).isEqualTo(38);
         assertThat(items.findById(4L).orElseThrow().getQtyOnHand()).isEqualTo(5);
     }
 
     @Test
     void walkInOrderHasNoCustomer() {
-        CustomerOrder order = orders.placeOrder(null, List.of(new LineRequest(3L, 1, BigDecimal.ZERO)));
+        CustomerOrder order = orders.placeOrder(null, List.of(new LineRequest(3L, 1, BigDecimal.ZERO)), "cashier");
         assertThat(order.getCustomer()).isNull();
         assertThat(order.getTotal()).isEqualByComparingTo("650.00");
     }
 
     @Test
     void rejectsOrderAboveStockAndLeavesStockAlone() {
-        assertThatThrownBy(() -> orders.placeOrder(null, List.of(new LineRequest(4L, 9, BigDecimal.ZERO))))
+        assertThatThrownBy(() -> orders.placeOrder(null, List.of(new LineRequest(4L, 9, BigDecimal.ZERO)), "cashier"))
                 .isInstanceOf(BusinessException.class)
                 .hasMessageContaining("Not enough stock");
         assertThat(items.findById(4L).orElseThrow().getQtyOnHand()).isEqualTo(8);
@@ -62,19 +63,19 @@ class OrderServiceTest {
     void countsTheSameItemAcrossLinesForStock() {
         assertThatThrownBy(() -> orders.placeOrder(null, List.of(
                 new LineRequest(4L, 5, BigDecimal.ZERO),
-                new LineRequest(4L, 4, BigDecimal.ZERO))))
+                new LineRequest(4L, 4, BigDecimal.ZERO)), "cashier"))
                 .isInstanceOf(BusinessException.class);
     }
 
     @Test
     void rejectsEmptyOrder() {
-        assertThatThrownBy(() -> orders.placeOrder(null, List.of()))
+        assertThatThrownBy(() -> orders.placeOrder(null, List.of(), "cashier"))
                 .isInstanceOf(BusinessException.class);
     }
 
     @Test
     void receiptKeepsThePriceAtTimeOfSale() {
-        CustomerOrder order = orders.placeOrder(null, List.of(new LineRequest(1L, 1, BigDecimal.ZERO)));
+        CustomerOrder order = orders.placeOrder(null, List.of(new LineRequest(1L, 1, BigDecimal.ZERO)), "cashier");
 
         Item rice = itemService.get(1L);
         rice.setUnitPrice(new BigDecimal("9999.00"));
@@ -95,7 +96,7 @@ class OrderServiceTest {
 
     @Test
     void customerWithOrdersCannotBeDeleted() {
-        orders.placeOrder(2L, List.of(new LineRequest(3L, 1, BigDecimal.ZERO)));
+        orders.placeOrder(2L, List.of(new LineRequest(3L, 1, BigDecimal.ZERO)), "cashier");
         assertThatThrownBy(() -> customers.delete(2L)).isInstanceOf(BusinessException.class);
     }
 }

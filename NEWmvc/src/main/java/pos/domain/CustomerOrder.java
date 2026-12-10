@@ -33,6 +33,10 @@ public class CustomerOrder {
     @JoinColumn(name = "customer_id")
     private Customer customer;
 
+    /** Username of the cashier who placed the order. */
+    @Column(name = "served_by")
+    private String servedBy;
+
     private BigDecimal subtotal = BigDecimal.ZERO;
 
     @Column(name = "discount_total")
@@ -65,6 +69,8 @@ public class CustomerOrder {
     public void setOrderDate(LocalDateTime orderDate) { this.orderDate = orderDate; }
     public Customer getCustomer() { return customer; }
     public void setCustomer(Customer customer) { this.customer = customer; }
+    public String getServedBy() { return servedBy; }
+    public void setServedBy(String servedBy) { this.servedBy = servedBy; }
     public BigDecimal getSubtotal() { return subtotal; }
     public BigDecimal getDiscountTotal() { return discountTotal; }
     public BigDecimal getTotal() { return total; }

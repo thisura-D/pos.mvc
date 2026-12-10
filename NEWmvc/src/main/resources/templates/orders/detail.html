@@ -30,6 +30,7 @@
                     <a th:if="${o.customer}" th:href="@{/customers/{id}(id=${o.customer.id})}" th:text="${o.customer.name}"></a>
                     <span th:unless="${o.customer}">Walk-in</span>
                 </td></tr>
+            <tr th:if="${o.servedBy}"><td>Served by</td><td class="text-end" th:text="${o.servedBy}"></td></tr>
         </table>
         <div class="rule"></div>
         <table>

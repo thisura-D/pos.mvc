@@ -10,7 +10,7 @@
         </div>
         <div class="d-flex gap-2 flex-wrap">
             <form th:replace="~{fragments :: search('/items', 'Search code or description')}"></form>
-            <a th:href="@{/items/new}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i> Add item</a>
+            <a sec:authorize="hasRole('MANAGER')" th:href="@{/items/new}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i> Add item</a>
         </div>
     </div>
 
@@ -19,10 +19,10 @@
             <table class="table">
                 <thead>
                 <tr><th>Code</th><th>Description</th><th>Pack size</th><th class="text-end">Unit price</th>
-                    <th class="text-end">On hand</th><th class="text-end">Actions</th></tr>
+                    <th class="text-end">On hand</th><th class="text-end" sec:authorize="hasRole('MANAGER')">Actions</th></tr>
                 </thead>
                 <tbody>
-                <tr th:each="i : ${page.content}" th:data-href="@{/items/{id}/edit(id=${i.id})}">
+                <tr th:each="i : ${page.content}" th:data-href="${#authorization.expression('hasRole(''MANAGER'')')} ? @{/items/{id}/edit(id=${i.id})} : null">
                     <td class="code" th:text="${i.code}"></td>
                     <td class="fw-medium" th:text="${i.description}"></td>
                     <td th:text="${i.packSize} ?: '—'"></td>
@@ -31,7 +31,7 @@
                         <span class="badge" th:classappend="${i.lowStock} ? 'badge-low' : 'badge-ok'"
                               th:text="${i.qtyOnHand}" th:title="${i.lowStock} ? 'At or below reorder level'"></span>
                     </td>
-                    <td class="text-end text-nowrap">
+                    <td class="text-end text-nowrap" sec:authorize="hasRole('MANAGER')">
                         <a th:href="@{/items/{id}/edit(id=${i.id})}" class="btn btn-sm btn-outline-secondary btn-icon" title="Edit"><i class="bi bi-pencil"></i></a>
                         <form th:action="@{/items/{id}/delete(id=${i.id})}" method="post" class="d-inline"
                               th:data-confirm="|Delete ${i.description}? This can't be undone.|">

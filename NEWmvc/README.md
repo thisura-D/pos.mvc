@@ -13,7 +13,8 @@ Runs in any browser, stores everything in MySQL.
 | Customers | Add, edit, delete, search (name, city, phone), paging, profile page with order history |
 | Items | Add, edit, delete, search (code, description), paging, reorder level with low-stock badges |
 | New sale | Find items by code or name, live cart and totals, per-line discount %, walk-in or named customer |
-| Orders | Order history with search (order number or customer), printable receipt |
+| Orders | Order history with search (order number or customer), printable receipt showing who served |
+| Logins | Manager and Cashier roles, user management page, hashed passwords |
 
 Rules the app enforces:
 
@@ -23,6 +24,23 @@ Rules the app enforces:
 - Customers with orders and items that appear on orders can't be deleted.
 - Item codes are unique. Every form is validated, with errors shown next to the field.
 - Money is `BigDecimal` and `DECIMAL` in MySQL. No floating-point rounding errors.
+
+## Logins and roles
+
+| | Cashier | Manager |
+|---|---|---|
+| Sales, orders, dashboard | ✓ | ✓ |
+| Add / edit customers | ✓ | ✓ |
+| View items | ✓ | ✓ |
+| Add / edit items and prices | | ✓ |
+| Delete customers and items | | ✓ |
+| Manage users and passwords | | ✓ |
+
+On first start, when there are no users yet, the app creates a `manager` and a `cashier` login.
+The passwords come from `MANAGER_PASSWORD` and `CASHIER_PASSWORD`. If those aren't set, random passwords are generated and printed **once** in the startup log, so look for the box of `=====` lines.
+After that, change passwords and add people on the **Users** page. The environment variables are only read when the user table is empty.
+
+Passwords are stored as BCrypt hashes, never as plain text.
 
 ## Run it
 
@@ -60,6 +78,8 @@ Defaults are in `src/main/resources/application.properties`. Override them with 
 | `PORT` | `8080` |
 | `SHOP_NAME` | `SuperMart POS` |
 | `CURRENCY` | `Rs.` |
+| `MANAGER_USERNAME` / `MANAGER_PASSWORD` | `manager` / random, printed in the log |
+| `CASHIER_USERNAME` / `CASHIER_PASSWORD` | `cashier` / random, printed in the log |
 
 ### Build a jar
 
@@ -114,6 +134,6 @@ Request flow: **browser → controller (web) → service → repository → MySQ
 
 ## Not included yet
 
-- Login and roles (cashier/manager). Spring Security is the next step.
+- Locking an account after many wrong passwords.
 - Refunds or voiding orders.
 - Barcode scanner support beyond typing the item code. Most USB scanners type the code and press Enter, which already works on the New Sale page.

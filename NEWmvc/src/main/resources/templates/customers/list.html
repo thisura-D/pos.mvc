@@ -29,7 +29,7 @@
                     <td class="text-end text-nowrap">
                         <a th:href="@{/orders/new(customerId=${c.id})}" class="btn btn-sm btn-outline-primary btn-icon" title="New sale for this customer"><i class="bi bi-cart-plus"></i></a>
                         <a th:href="@{/customers/{id}/edit(id=${c.id})}" class="btn btn-sm btn-outline-secondary btn-icon" title="Edit"><i class="bi bi-pencil"></i></a>
-                        <form th:action="@{/customers/{id}/delete(id=${c.id})}" method="post" class="d-inline"
+                        <form sec:authorize="hasRole('MANAGER')" th:action="@{/customers/{id}/delete(id=${c.id})}" method="post" class="d-inline"
                               th:data-confirm="|Delete ${c.name}? This can't be undone.|">
                             <button class="btn btn-sm btn-outline-danger btn-icon" title="Delete"><i class="bi bi-trash"></i></button>
                         </form>

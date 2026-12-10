@@ -1,6 +1,7 @@
 package pos.web;
 
 import jakarta.validation.Valid;
+import java.security.Principal;
 import java.util.List;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -53,7 +54,8 @@ public class OrderController {
     }
 
     @PostMapping
-    public String place(@Valid @ModelAttribute("orderForm") OrderForm form, BindingResult result, Model model) {
+    public String place(@Valid @ModelAttribute("orderForm") OrderForm form, BindingResult result, Model model,
+                        Principal principal) {
         if (result.hasErrors()) {
             return showForm(model);
         }
@@ -61,7 +63,7 @@ public class OrderController {
                 .map(l -> new LineRequest(l.getItemId(), l.getQuantity(), l.getDiscountPercent()))
                 .toList();
         try {
-            CustomerOrder order = orders.placeOrder(form.getCustomerId(), lines);
+            CustomerOrder order = orders.placeOrder(form.getCustomerId(), lines, principal.getName());
             return "redirect:/orders/" + order.getId() + "?placed";
         } catch (BusinessException ex) {
             result.reject("order", ex.getMessage());
