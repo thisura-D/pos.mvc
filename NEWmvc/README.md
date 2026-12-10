@@ -1,9 +1,9 @@
 # POS Web
 
 A web-based point of sale system, rebuilt from the original Swing `pos.mvc` app.
-Runs in any browser, stores everything in MySQL.
+Runs in any browser, stores everything in MySQL or PostgreSQL (e.g. Supabase).
 
-**Stack:** Java 21 · Spring Boot 4 · Spring MVC + Thymeleaf · Spring Data JPA · Flyway · MySQL 8 · Bootstrap 5
+**Stack:** Java 21 · Spring Boot 4 · Spring MVC + Thymeleaf · Spring Data JPA · Flyway · MySQL 8 or PostgreSQL · Bootstrap 5
 
 ## Features
 
@@ -96,21 +96,35 @@ java -jar target/pos-web-1.0.0.jar
 
 The tests run against an in-memory H2 database, so they don't need MySQL.
 
-## Deploy (Render + Aiven MySQL)
+## Deploy (Render + a hosted database)
 
-The app runs on [Render](https://render.com) from the `Dockerfile`. The database is a free MySQL on [Aiven](https://aiven.io).
+The app runs on [Render](https://render.com) from the `Dockerfile`. The database can be MySQL or PostgreSQL. The driver is picked from `DB_URL`, and Flyway runs the matching scripts in `db/migration/mysql` or `db/migration/postgresql`.
+
+### Option A: Supabase (PostgreSQL)
+
+1. **Supabase:** create a project, ideally in the same region as your Render service. Write down the database password you set.
+2. Click **Connect** at the top of the dashboard and choose **Session pooler**. Don't use the "Direct connection": it's IPv6-only and Render can't reach it.
+   It shows something like `postgresql://postgres.abcdefgh:[YOUR-PASSWORD]@aws-0-REGION.pooler.supabase.com:5432/postgres`.
+3. **Render** environment variables:
+   - `DB_URL` = `jdbc:postgresql://aws-0-REGION.pooler.supabase.com:5432/postgres?sslmode=require` (your host)
+   - `DB_USER` = `postgres.abcdefgh` (the part before the `:`, including the dot)
+   - `DB_PASSWORD` = your Supabase database password
+
+Every table has Row Level Security switched on with no policies. Supabase's public REST API therefore can't read them, while the app, as the table owner, isn't affected.
+
+Free Supabase projects pause after a week with no activity. Restore it from the dashboard.
+
+### Option B: Aiven (MySQL)
 
 1. **Aiven:** create a free MySQL service. From its Overview page, note the host, port, user (`avnadmin`), password and database (`defaultdb`).
-2. **Render:** New → Web Service → connect this GitHub repo and branch. Set:
-   - Root directory: `NEWmvc`
-   - Runtime: Docker
-   - Instance type: Free
-   - Environment variables:
-     - `DB_URL` = `jdbc:mysql://HOST:PORT/defaultdb?sslMode=REQUIRED`
-     - `DB_USER` = `avnadmin`
-     - `DB_PASSWORD` = the Aiven password
-   - Health check path: `/`
-3. Deploy. Flyway creates the tables on the first start. Every push to the branch redeploys automatically.
+2. **Render** environment variables:
+   - `DB_URL` = `jdbc:mysql://HOST:PORT/defaultdb?sslMode=REQUIRED`
+   - `DB_USER` = `avnadmin`
+   - `DB_PASSWORD` = the Aiven password
+
+### Render service
+
+New → Web Service → connect this GitHub repo and branch. Root directory `NEWmvc`, runtime Docker, instance type Free, health check path `/`, plus the variables above. Flyway creates the tables on the first start. Every push to the branch redeploys automatically.
 
 Alternatively, `render.yaml` at the repo root sets this up as a Render Blueprint.
 
@@ -125,12 +139,12 @@ src/main/java/pos
 ├── service/      Business rules: stock checks, totals, transactions, delete rules
 └── web/          Controllers and form objects. No business logic.
 src/main/resources
-├── db/migration/ Flyway scripts: schema (V1) and sample data (V2)
+├── db/migration/ Flyway scripts, one folder per database (mysql/, postgresql/): schema, sample data, users
 ├── templates/    Thymeleaf pages
 └── static/       CSS and the New Sale page script
 ```
 
-Request flow: **browser → controller (web) → service → repository → MySQL**, and back through a Thymeleaf view.
+Request flow: **browser → controller (web) → service → repository → database**, and back through a Thymeleaf view.
 
 ## Not included yet
 
