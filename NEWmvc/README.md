@@ -76,6 +76,26 @@ java -jar target/pos-web-1.0.0.jar
 
 The tests run against an in-memory H2 database, so they don't need MySQL.
 
+## Deploy (Render + Aiven MySQL)
+
+The app runs on [Render](https://render.com) from the `Dockerfile`. The database is a free MySQL on [Aiven](https://aiven.io).
+
+1. **Aiven:** create a free MySQL service. From its Overview page, note the host, port, user (`avnadmin`), password and database (`defaultdb`).
+2. **Render:** New → Web Service → connect this GitHub repo and branch. Set:
+   - Root directory: `NEWmvc`
+   - Runtime: Docker
+   - Instance type: Free
+   - Environment variables:
+     - `DB_URL` = `jdbc:mysql://HOST:PORT/defaultdb?sslMode=REQUIRED`
+     - `DB_USER` = `avnadmin`
+     - `DB_PASSWORD` = the Aiven password
+   - Health check path: `/`
+3. Deploy. Flyway creates the tables on the first start. Every push to the branch redeploys automatically.
+
+Alternatively, `render.yaml` at the repo root sets this up as a Render Blueprint.
+
+The free Render plan sleeps after 15 minutes without traffic, so the first request after that takes about a minute.
+
 ## Project layout
 
 ```
