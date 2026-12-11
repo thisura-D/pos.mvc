@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout(title='Users', active='users', content=~{::main})}">
+<body>
+<main>
+    <div class="page-head">
+        <div>
+            <h1>Users</h1>
+            <p class="subtitle">Who can log in, and what they can do.</p>
+        </div>
+        <a th:href="@{/users/new}" class="btn btn-primary"><i class="bi bi-person-plus me-1"></i> Add user</a>
+    </div>
+
+    <div class="panel">
+        <div class="table-responsive">
+            <table class="table">
+                <thead><tr><th>Name</th><th>Username</th><th>Role</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+                <tbody>
+                <tr th:each="u : ${users}">
+                    <td class="fw-medium">
+                        <span th:text="${u.fullName}"></span>
+                        <span th:if="${u.username == #authentication.name}" class="badge badge-walkin ms-1">You</span>
+                    </td>
+                    <td class="code" th:text="${u.username}"></td>
+                    <td><span class="badge" th:classappend="${u.role.name() == 'MANAGER'} ? 'badge-role-manager' : 'badge-walkin'" th:text="${u.role.label}"></span></td>
+                    <td>
+                        <span th:if="${u.enabled}" class="badge badge-ok">Active</span>
+                        <span th:unless="${u.enabled}" class="badge badge-low">Disabled</span>
+                    </td>
+                    <td class="text-end text-nowrap">
+                        <a th:href="@{/users/{id}/edit(id=${u.id})}" class="btn btn-sm btn-outline-secondary btn-icon" title="Edit"><i class="bi bi-pencil"></i></a>
+                        <a th:href="@{/users/{id}/password(id=${u.id})}" class="btn btn-sm btn-outline-secondary btn-icon" title="Change password"><i class="bi bi-key"></i></a>
+                        <form th:if="${u.username != #authentication.name}" th:action="@{/users/{id}/toggle(id=${u.id})}" method="post" class="d-inline"
+                              th:data-confirm="${u.enabled} ? |Disable ${u.username}? They won't be able to log in.| : |Let ${u.username} log in again?|">
+                            <button class="btn btn-sm btn-icon" th:classappend="${u.enabled} ? 'btn-outline-danger' : 'btn-outline-primary'"
+                                    th:title="${u.enabled} ? 'Disable' : 'Enable'">
+                                <i class="bi" th:classappend="${u.enabled} ? 'bi-person-slash' : 'bi-person-check'"></i>
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <p class="text-muted small mt-3">
+        <strong>Cashier:</strong> sales, orders, customers (add/edit), view items.
+        <strong>Manager:</strong> everything, plus editing items and prices, deleting, and managing users.
+    </p>
+</main>
+</body>
+</html>

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="'Sign in · ' + ${shopName}">Sign in</title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/dist/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap-icons/font/bootstrap-icons.min.css}">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body class="login-page">
+<main class="login-card">
+    <div class="login-brand">
+        <span class="brand-mark"><i class="bi bi-shop"></i></span>
+        <span th:text="${shopName}">POS</span>
+    </div>
+    <h1>Sign in</h1>
+    <p class="subtitle">Use the login your manager gave you.</p>
+
+    <div th:if="${param.error}" class="alert alert-danger py-2" role="alert">
+        <i class="bi bi-exclamation-triangle me-2"></i>Wrong username or password, or the account is disabled.
+    </div>
+    <div th:if="${param.logout}" class="alert alert-success py-2" role="status">
+        <i class="bi bi-check-circle me-2"></i>You've been signed out.
+    </div>
+
+    <form th:action="@{/login}" method="post">
+        <div class="mb-3">
+            <label class="form-label" for="username">Username</label>
+            <input id="username" name="username" class="form-control" autocomplete="username" autocapitalize="none" required autofocus>
+        </div>
+        <div class="mb-4">
+            <label class="form-label" for="password">Password</label>
+            <input id="password" name="password" type="password" class="form-control" autocomplete="current-password" required>
+        </div>
+        <button type="submit" class="btn btn-primary w-100 py-2">Sign in</button>
+    </form>
+</main>
+</body>
+</html>

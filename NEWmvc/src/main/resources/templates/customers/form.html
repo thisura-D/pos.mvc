@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout(title=${customer.id == null} ? 'Add customer' : 'Edit customer', active='customers', content=~{::main})}">
+<body>
+<main th:with="isNew=${customer.id == null}">
+    <div class="page-head">
+        <div>
+            <h1 th:text="${isNew} ? 'Add customer' : 'Edit ' + ${customer.name}">Customer</h1>
+            <p class="subtitle" th:unless="${isNew}" th:text="${customer.code}"></p>
+        </div>
+    </div>
+
+    <form th:object="${customer}" method="post" novalidate
+          th:action="${isNew} ? @{/customers} : @{/customers/{id}(id=${customer.id})}">
+        <div class="panel mb-3">
+            <div class="panel-head"><h2>Personal details</h2></div>
+            <div class="panel-body row g-3">
+                <div class="col-md-2">
+                    <label class="form-label" for="title">Title</label>
+                    <select th:field="*{title}" class="form-select" th:errorclass="is-invalid">
+                        <option value="">—</option>
+                        <option th:each="t : ${titles}" th:value="${t}" th:text="${t}"></option>
+                    </select>
+                    <div class="invalid-feedback" th:errors="*{title}"></div>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="name">Full name</label>
+                    <input th:field="*{name}" class="form-control" th:errorclass="is-invalid" autofocus>
+                    <div class="invalid-feedback" th:errors="*{name}"></div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="dob">Date of birth</label>
+                    <input type="date" th:field="*{dob}" class="form-control" th:errorclass="is-invalid">
+                    <div class="invalid-feedback" th:errors="*{dob}"></div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="phone">Phone</label>
+                    <input th:field="*{phone}" class="form-control" th:errorclass="is-invalid" placeholder="07X XXX XXXX">
+                    <div class="invalid-feedback" th:errors="*{phone}"></div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="email">Email</label>
+                    <input type="email" th:field="*{email}" class="form-control" th:errorclass="is-invalid">
+                    <div class="invalid-feedback" th:errors="*{email}"></div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="salary">Salary</label>
+                    <div class="input-group has-validation">
+                        <span class="input-group-text" th:text="${currency}">Rs.</span>
+                        <input type="number" step="0.01" min="0" th:field="*{salary}" class="form-control" th:errorclass="is-invalid">
+                        <div class="invalid-feedback" th:errors="*{salary}"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="panel mb-4">
+            <div class="panel-head"><h2>Address</h2></div>
+            <div class="panel-body row g-3">
+                <div class="col-12">
+                    <label class="form-label" for="address">Street address</label>
+                    <input th:field="*{address}" class="form-control" th:errorclass="is-invalid">
+                    <div class="invalid-feedback" th:errors="*{address}"></div>
+                </div>
+                <div class="col-md-5">
+                    <label class="form-label" for="city">City</label>
+                    <input th:field="*{city}" class="form-control" th:errorclass="is-invalid">
+                    <div class="invalid-feedback" th:errors="*{city}"></div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="province">Province</label>
+                    <input th:field="*{province}" class="form-control" th:errorclass="is-invalid">
+                    <div class="invalid-feedback" th:errors="*{province}"></div>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" for="postalCode">Postal code</label>
+                    <input th:field="*{postalCode}" class="form-control" th:errorclass="is-invalid">
+                    <div class="invalid-feedback" th:errors="*{postalCode}"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary px-4" th:text="${isNew} ? 'Save customer' : 'Save changes'">Save</button>
+            <a th:href="${isNew} ? @{/customers} : @{/customers/{id}(id=${customer.id})}" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+    </form>
+</main>
+</body>
+</html>

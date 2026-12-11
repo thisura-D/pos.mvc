@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout(title='Dashboard', active='dashboard', content=~{::main})}">
+<body>
+<main th:with="s=${summary}">
+    <div class="page-head">
+        <div>
+            <h1>Dashboard</h1>
+            <p class="subtitle">How the shop is doing today.</p>
+        </div>
+        <a th:href="@{/orders/new}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i> New sale</a>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-sm-6 col-xl-3">
+            <div class="stat">
+                <span class="stat-icon"><i class="bi bi-cash-stack"></i></span>
+                <div class="stat-label">Sales today</div>
+                <div class="stat-value money" th:text="${@fmt.money(s.salesToday)}">0</div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+            <div class="stat">
+                <span class="stat-icon gold"><i class="bi bi-receipt"></i></span>
+                <div class="stat-label">Orders today</div>
+                <div class="stat-value" th:text="${s.ordersToday}">0</div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+            <div class="stat">
+                <span class="stat-icon ink"><i class="bi bi-calendar3"></i></span>
+                <div class="stat-label">This month</div>
+                <div class="stat-value money" th:text="${@fmt.money(s.salesThisMonth)}">0</div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+            <div class="stat">
+                <span class="stat-icon ink"><i class="bi bi-people"></i></span>
+                <div class="stat-label">Customers · Items</div>
+                <div class="stat-value" th:text="|${s.customerCount} · ${s.itemCount}|">0</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="panel">
+                <div class="panel-head">
+                    <h2>Recent orders</h2>
+                    <a th:href="@{/orders}" class="small">View all</a>
+                </div>
+                <div class="table-responsive" th:unless="${s.recentOrders.isEmpty()}">
+                <table class="table text-nowrap">
+                    <thead><tr><th>Order</th><th>Customer</th><th>Date</th><th class="text-end">Total</th></tr></thead>
+                    <tbody>
+                    <tr th:each="o : ${s.recentOrders}" th:data-href="@{/orders/{id}(id=${o.id})}">
+                        <td class="code" th:text="${o.orderNumber}"></td>
+                        <td>
+                            <span th:if="${o.customer}" th:text="${o.customer.name}"></span>
+                            <span th:unless="${o.customer}" class="badge badge-walkin">Walk-in</span>
+                        </td>
+                        <td class="text-muted" th:text="${@fmt.dateTime(o.orderDate)}"></td>
+                        <td class="text-end money fw-semibold" th:text="${@fmt.money(o.total)}"></td>
+                    </tr>
+                    </tbody>
+                </table>
+                </div>
+                <th:block th:if="${s.recentOrders.isEmpty()}"><div th:replace="~{fragments :: empty('bi-receipt', 'No orders yet. Ring up your first sale.')}"></div></th:block>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="panel">
+                <div class="panel-head">
+                    <h2>Low stock</h2>
+                    <span class="badge badge-low" th:if="${!s.lowStock.isEmpty()}" th:text="${s.lowStock.size()}"></span>
+                </div>
+                <table class="table" th:unless="${s.lowStock.isEmpty()}">
+                    <thead><tr><th>Item</th><th class="text-end">On hand</th><th class="text-end">Reorder at</th></tr></thead>
+                    <tbody>
+                    <tr th:each="i : ${s.lowStock}" th:data-href="${#authorization.expression('hasRole(''MANAGER'')')} ? @{/items/{id}/edit(id=${i.id})} : null">
+                        <td><div th:text="${i.description}"></div><div class="code" th:text="${i.code}"></div></td>
+                        <td class="text-end"><span class="badge badge-low" th:text="${i.qtyOnHand}"></span></td>
+                        <td class="text-end text-muted" th:text="${i.reorderLevel}"></td>
+                    </tr>
+                    </tbody>
+                </table>
+                <th:block th:if="${s.lowStock.isEmpty()}"><div th:replace="~{fragments :: empty('bi-check2-circle', 'All items are above their reorder level.')}"></div></th:block>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

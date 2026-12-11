@@ -1,0 +1,25 @@
+# Render Blueprint: New > Blueprint in the Render dashboard, pick this repo.
+services:
+  - type: web
+    name: pos-web
+    runtime: docker
+    plan: free
+    rootDir: NEWmvc
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /
+    autoDeploy: true
+    envVars:
+      # Filled in on the Render dashboard; never commit real values
+      - key: DB_URL
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      # Optional: first-login passwords. If unset, random ones are printed in the deploy log.
+      - key: MANAGER_PASSWORD
+        sync: false
+      - key: CASHIER_PASSWORD
+        sync: false
+      - key: SHOP_NAME
+        value: SuperMart POS

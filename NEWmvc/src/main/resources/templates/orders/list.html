@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout(title='Orders', active='orders', content=~{::main})}">
+<body>
+<main>
+    <div class="page-head">
+        <div>
+            <h1>Orders</h1>
+            <p class="subtitle" th:text="|${page.totalElements} order(s)|"></p>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+            <form th:replace="~{fragments :: search('/orders', 'Order number or customer')}"></form>
+            <a th:href="@{/orders/new}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i> New sale</a>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="table-responsive" th:unless="${page.isEmpty()}">
+            <table class="table">
+                <thead>
+                <tr><th>Order</th><th>Date</th><th>Customer</th><th class="text-end">Discount</th><th class="text-end">Total</th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="o : ${page.content}" th:data-href="@{/orders/{id}(id=${o.id})}">
+                    <td class="code" th:text="${o.orderNumber}"></td>
+                    <td class="text-muted" th:text="${@fmt.dateTime(o.orderDate)}"></td>
+                    <td>
+                        <span th:if="${o.customer}" th:text="${o.customer.name}"></span>
+                        <span th:unless="${o.customer}" class="badge badge-walkin">Walk-in</span>
+                    </td>
+                    <td class="text-end money text-muted" th:text="${@fmt.money(o.discountTotal)}"></td>
+                    <td class="text-end money fw-semibold" th:text="${@fmt.money(o.total)}"></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <th:block th:if="${page.isEmpty()}">
+            <div th:replace="~{fragments :: empty('bi-receipt', ${q.isEmpty()} ? 'No orders yet.' : 'No orders match your search.')}"></div>
+        </th:block>
+    </div>
+    <nav th:replace="~{fragments :: pager('/orders')}"></nav>
+</main>
+</body>
+</html>
